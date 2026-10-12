@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
 import { resolvePostLoginDestination } from "@/app/(marketing)/login/actions";
 
@@ -18,6 +17,8 @@ const NAV_LINKS = [
 
 export function MarketingHeader() {
   const router = useRouter();
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [isOwner, setIsOwner] = useState(false);
   const [panelHref, setPanelHref] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export function MarketingHeader() {
   }, [email]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 shadow-sm shadow-amber-500/5 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
       <div className="site-container flex h-16 items-center justify-between gap-2 sm:h-20 sm:gap-4">
         <Link
           href="/"
@@ -83,11 +84,11 @@ export function MarketingHeader() {
         >
           <Logo size="sm" />
         </Link>
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Principal">
+        <nav className="hidden items-center gap-8 lg:flex" aria-label="Principal">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={pathname === "/" ? link.href : `/${link.href}`}
               className="relative rounded-lg py-2 text-sm font-medium text-slate-600 transition-colors after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-amber-400 after:transition-all after:duration-300 after:content-[''] hover:text-slate-900 hover:after:w-full focus:outline-none focus:ring-2 focus:ring-amber-400"
             >
               {link.label}
@@ -119,7 +120,7 @@ export function MarketingHeader() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-slate-700 transition-colors hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-400"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-slate-700 transition-colors hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-400"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden md:inline">Cerrar sesión</span>
@@ -134,15 +135,55 @@ export function MarketingHeader() {
                 <span className="sm:hidden">Entrar</span>
                 <span className="hidden sm:inline">Iniciar sesión</span>
               </Link>
-              <Link href="/solicitar" className="hidden sm:block">
-                <Button variant="primary" size="md" className="px-5 py-2.5 font-medium">
-                  Solicitar
-                </Button>
+              <Link
+                href="/solicitar"
+                className="hidden min-h-10 items-center rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 sm:inline-flex"
+              >
+                Solicitar
               </Link>
             </>
           )}
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 lg:hidden"
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuOpen}
+            aria-controls="marketing-mobile-nav"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
+      {menuOpen && (
+        <nav
+          id="marketing-mobile-nav"
+          aria-label="Principal móvil"
+          className="site-container grid gap-1 border-t border-slate-100 py-3 lg:hidden"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={pathname === "/" ? link.href : `/${link.href}`}
+              onClick={() => setMenuOpen(false)}
+              className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            >
+              {link.label}
+            </a>
+          ))}
+          <Link
+            href="/solicitar"
+            onClick={() => setMenuOpen(false)}
+            className="rounded-lg bg-amber-400 px-3 py-3 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 sm:hidden"
+          >
+            Solicitar mi edificio
+          </Link>
+        </nav>
+      )}
     </header>
   );
 }
