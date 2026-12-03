@@ -1,339 +1,380 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, QrCode, ShieldCheck, Star } from "lucide-react";
+import { ArrowUpRight, QrCode as QrCodeIcon, Search, ShieldCheck, Star } from "lucide-react";
 import { MarketingHeader } from "@/components/brand/MarketingHeader";
 import { MarketingFooter } from "@/components/brand/MarketingFooter";
+import { CategoryMarquee } from "@/components/marketing/CategoryMarquee";
 import { LandingMotion } from "@/components/marketing/LandingMotion";
-import { DirectoryPhone } from "@/components/marketing/DirectoryPhone";
-import {
-  FeatureGlyph,
-  FinalConstellation,
-  HeroRoute,
-  SectionRoute,
-} from "@/components/marketing/LandingVectors";
+import { QrCode } from "@/components/marketing/QrCode";
 import "./landing.css";
-import "./landing-motion.css";
 
-const buildings = [
-  "Edificio Colina Del Este",
-  "Torre Humboldt",
-  "Residencias El Parque",
-  "Conjunto Los Pinos",
-  "Mirador de Valle Arriba",
-  "Paseo Altamira",
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://listamarilla.vercel.app").replace(
+  /\/+$/,
+  "",
+);
+const REQUEST_URL = `${APP_URL}/solicitar`;
+
+export const metadata: Metadata = {
+  title: "LISTAMARILLA | El directorio de servicios de tu edificio",
+  description:
+    "Plomeros, electricistas y oficios recomendados por tus vecinos. Un directorio privado para tu condominio, con calificaciones y QR para el lobby.",
+  alternates: { canonical: `${APP_URL}/` },
+  openGraph: {
+    title: "LISTAMARILLA | El directorio de servicios de tu edificio",
+    description:
+      "Plomeros, electricistas y oficios recomendados por tus vecinos. Un directorio privado para tu condominio.",
+    type: "website",
+    locale: "es_VE",
+    url: `${APP_URL}/`,
+  },
+};
+
+const CATEGORIES = [
+  "Plomería",
+  "Electricidad",
+  "Carpintería",
+  "Limpieza",
+  "Pintura",
+  "Refrigeración",
 ];
-const features = [
-  [
-    "Encuentra al instante",
-    "Vecinos consultan por categoría con un par de toques. Plomería, electricidad, limpieza — todo a un click.",
-  ],
-  [
-    "Solo residentes",
-    "Un código de seguridad del edificio impide que personas ajenas agreguen contactos. Solo los vecinos pueden votar.",
-  ],
-  [
-    "Calidad transparente",
-    "Calificaciones anónimas para saber quién es bueno. Un vecino puede ver antes de llamar.",
-  ],
+
+const FEATURES = [
+  {
+    title: "Directorio por categoría",
+    copy: "Cada oficio en su lugar. Sin buscar entre cientos de mensajes.",
+    icon: Search,
+  },
+  {
+    title: "Solo vecinos",
+    copy: "El código del edificio protege los aportes y las calificaciones.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Calificaciones",
+    copy: "Lo que funcionó para un vecino, funciona para el siguiente.",
+    icon: Star,
+  },
+  {
+    title: "QR en el lobby",
+    copy: "Un escaneo y el directorio está en el teléfono.",
+    icon: QrCodeIcon,
+  },
 ];
-const journey = [
-  [
-    "Elige un servicio",
-    "Abre el directorio de tu edificio y encuentra la categoría que necesitas. Sin buscar entre chats antiguos.",
-  ],
-  [
-    "Compara prestadores",
-    "Consulta los contactos que han compartido los vecinos y revisa sus calificaciones.",
-  ],
-  ["Revisa el perfil", "Mira los detalles y las reseñas antes de decidir a quién contactar."],
-  [
-    "Escribe por WhatsApp",
-    "Prepara un mensaje para el prestador. Esta vista es una demostración; no envía nada.",
-  ],
+
+const STEPS = [
+  {
+    title: "Configura tu edificio",
+    copy: "Nombre, logo, colores y código de seguridad desde el panel de la junta.",
+    tone: "paper",
+  },
+  {
+    title: "Imprime el QR",
+    copy: "Ponlo en el lobby, el ascensor o compártelo por WhatsApp.",
+    tone: "accent",
+  },
+  {
+    title: "Los vecinos entran",
+    copy: "Consultan por categoría, escriben por WhatsApp y califican al prestador.",
+    tone: "ink",
+  },
 ];
-const setup = [
-  [
-    "La Junta crea el edificio",
-    "Configuras tu edificio, personalizas el branding (color, logo, imagen) y defines un código de seguridad para los vecinos.",
-  ],
-  [
-    "Imprimen el QR",
-    "Generan un QR único para el edificio. Lo imprimen y lo pegan en el lobby, el ascensor o lo comparten por WhatsApp.",
-  ],
-  [
-    "Los vecinos escanean y listo",
-    "Aceptan el aviso, ven contactos por categoría y califican al que usaron. Funciona en el navegador y pueden añadirlo a su pantalla principal.",
-  ],
-];
-const benefits = [
-  "Portal para vecinos, instalable en su pantalla principal",
-  "Panel de administración para la Junta",
+
+const BENEFITS = [
+  "Portal para vecinos, instalable en el teléfono",
+  "Panel de administración para la junta",
   "Categorías personalizables",
-  "Calificaciones y reseñas",
+  "Calificaciones y reseñas anónimas",
   "QR imprimible para el lobby",
-  "Branding personalizado (colores, logo)",
-  "Soporte por email y backups",
+  "Logo y colores del edificio",
+  "Soporte por email y respaldos",
 ];
-const faqs = [
+
+const FAQS: [string, string][] = [
   [
     "¿Los vecinos tienen que descargar una app?",
-    "No. Funciona directamente en el navegador del teléfono como una PWA. Los vecinos pueden agregarla a su pantalla de inicio con un click, pero no es obligatorio.",
+    "No. Funciona en el navegador del teléfono como una PWA. Pueden agregarla a su pantalla de inicio, pero no es obligatorio.",
   ],
   [
     "¿Cómo evitan que externos agreguen contactos falsos?",
-    "La Junta define un código de seguridad que solo se comparte con los residentes verificados. Sin ese código nadie puede agregar ni modificar contactos, pero sí pueden verlos.",
+    "La junta define un código de seguridad que solo comparte con residentes verificados. Sin ese código nadie puede agregar ni modificar contactos.",
   ],
   [
     "¿Qué pasa si un vecino se muda?",
-    "El contacto queda en el directorio pero el vecino ya no puede votar ni agregar. La Junta puede suspender o eliminar miembros desde el panel.",
+    "El contacto permanece en el directorio, pero el vecino deja de poder votar o agregar. La junta puede suspenderlo o eliminarlo desde el panel.",
   ],
   [
     "¿Puedo cambiar los colores y el logo?",
-    "Sí. Desde el panel de administración puedes subir el logo del edificio, cambiar la paleta de colores y la imagen de fondo. Los cambios se ven al instante en el portal de vecinos.",
+    "Sí. Desde el panel de administración puedes subir el logo del edificio y cambiar la paleta. Los cambios se ven al instante en el portal.",
   ],
   [
     "¿Y si quiero dejar de usar el servicio?",
-    "Cancelas cuando quieras. Tus datos quedan disponibles para exportar y el portal de vecinos deja de estar accesible. Sin cláusulas de permanencia.",
+    "Cancelas cuando quieras. Tus datos quedan disponibles para exportar y el portal de vecinos deja de estar accesible.",
   ],
 ];
 
 export default function MarketingHome() {
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map(([question, answer]) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+
   return (
-    <div className="landing">
-      <a className="landing-skip" href="#main-content">
+    <div className="lp">
+      <a className="mk-skip" href="#main-content">
         Saltar al contenido
       </a>
+
       <MarketingHeader />
+
       <main id="main-content">
-        <section className="landing-hero" aria-labelledby="hero-title">
-          <div className="landing-shell landing-hero-grid">
-            <div className="landing-hero-copy">
-              <p className="landing-overline">EL DIRECTORIO DE TU EDIFICIO</p>
-              <h1 id="hero-title" className="landing-display">
-                Tu edificio tiene un <span>directorio.</span> Tus vecinos{" "}
-                <em>ya lo están usando.</em>
+        {/* Hero */}
+        <section className="lp-hero" aria-labelledby="hero-title">
+          <div className="lp-shell lp-hero-grid">
+            <div className="lp-hero-copy">
+              <p className="lp-kicker">Directorio de servicios para condominios</p>
+              <h1 id="hero-title" className="lp-display">
+                La ayuda de tu edificio, en un solo lugar.
               </h1>
-              <p className="landing-lead">
-                Una PWA simple donde tu condominio publica los prestadores de servicios de
-                confianza. Los vecinos consultan y califican. Pueden agregar el directorio de su
-                edificio a la pantalla principal, sin crear una cuenta.
+              <p className="lp-lead">
+                Plomeros, electricistas y oficios recomendados por tus vecinos. Consulta, califica y
+                comparte desde el teléfono, sin descargar nada.
               </p>
-              <div className="landing-actions">
-                <Link className="landing-button landing-button-primary" href="/solicitar">
-                  Solicitar mi edificio <ArrowRight size={18} aria-hidden="true" />
+
+              <div className="lp-actions">
+                <Link href="/solicitar" className="lp-btn lp-btn--solid">
+                  Solicitar mi edificio
+                  <ArrowUpRight aria-hidden="true" size={16} />
                 </Link>
-                <a className="landing-text-link" href="#how-it-works">
-                  Ver cómo funciona <ArrowRight size={17} aria-hidden="true" />
+                <a href="#how-it-works" className="lp-btn">
+                  Ver cómo funciona
                 </a>
               </div>
-              <p className="landing-hero-note">
-                <Check size={16} aria-hidden="true" /> Instalación en 5 minutos{" "}
-                <span aria-hidden="true">·</span> $100 al año, todo incluido
+
+              <dl className="lp-facts">
+                <div>
+                  <dt>Precio</dt>
+                  <dd>$100 al año</dd>
+                </div>
+                <div>
+                  <dt>Instalación</dt>
+                  <dd>Una tarde</dd>
+                </div>
+                <div>
+                  <dt>Cuentas de vecinos</dt>
+                  <dd>Ninguna</dd>
+                </div>
+              </dl>
+            </div>
+
+            <aside className="lp-index" aria-label="Ejemplo del índice de servicios de un edificio">
+              <div className="lp-index-head">
+                <span>LISTAMARILLA</span>
+                <span>Índice del edificio</span>
+              </div>
+              <ul className="lp-index-list">
+                {CATEGORIES.map((category, index) => (
+                  <li className="lp-index-row" key={category}>
+                    <span className="lp-index-num">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="lp-index-name">{category}</span>
+                    <ArrowUpRight aria-hidden="true" size={15} />
+                  </li>
+                ))}
+              </ul>
+              <div className="lp-index-foot">
+                <QrCode
+                  value={REQUEST_URL}
+                  label="Código QR para solicitar el directorio de tu edificio"
+                  className="lp-qr"
+                />
+                <div>
+                  <p className="lp-index-foot-label">Escanea y solicita</p>
+                  <p className="lp-index-foot-copy">Tu edificio, en una tarde.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <CategoryMarquee />
+
+        {/* Problema */}
+        <section className="lp-section lp-problem" aria-labelledby="problem-title">
+          <div className="lp-shell lp-problem-grid">
+            <p className="lp-kicker">El problema</p>
+            <div>
+              <h2 id="problem-title" className="lp-h2" data-reveal>
+                El grupo del edificio no es un directorio.
+              </h2>
+              <p className="lp-body" data-reveal>
+                Los contactos se pierden entre mensajes. Una buena recomendación no debería depender
+                de quién preguntó primero.
               </p>
             </div>
-            <div
-              className="landing-hero-visual"
-              aria-label="Vista demostrativa del directorio móvil"
-            >
-              <HeroRoute />
-              <div className="landing-hero-phone">
-                <DirectoryPhone variant="hero" />
+          </div>
+        </section>
+
+        {/* Funciones */}
+        <section className="lp-section lp-features" id="features" aria-labelledby="features-title">
+          <div className="lp-shell">
+            <div className="lp-section-head">
+              <p className="lp-kicker">Lo que hace</p>
+              <div>
+                <h2 id="features-title" className="lp-h2" data-reveal>
+                  Cuatro cosas. Bien hechas.
+                </h2>
               </div>
-              <div className="landing-floating-note">
-                <Star size={17} fill="currentColor" aria-hidden="true" />
-                <span>Recomendado por vecinos</span>
-              </div>
-              <p className="landing-demo-label">Vista ilustrativa del producto</p>
+            </div>
+
+            <div className="lp-feature-grid">
+              {FEATURES.map((feature, index) => {
+                const Icon = feature.icon;
+                return (
+                  <article className="lp-feature" key={feature.title} data-reveal>
+                    <div className="lp-feature-top">
+                      <span className="lp-feature-index">{String(index + 1).padStart(2, "0")}</span>
+                      <Icon aria-hidden="true" size={22} strokeWidth={1.5} />
+                    </div>
+                    <h3>{feature.title}</h3>
+                    <p>{feature.copy}</p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
-        <section className="landing-trust" aria-label="Edificios que ya usan LISTAMARILLA">
-          <div className="landing-shell">
-            <p>Edificios que ya organizan sus contactos con LISTAMARILLA</p>
-            <div className="landing-trust-list">
-              {buildings.map((name) => (
-                <span key={name}>{name}</span>
-              ))}
+
+        {/* Cómo funciona */}
+        <section className="lp-section lp-how" id="how-it-works" aria-labelledby="how-title">
+          <div className="lp-shell">
+            <div className="lp-section-head">
+              <p className="lp-kicker">Cómo funciona</p>
+              <div>
+                <h2 id="how-title" className="lp-h2" data-reveal>
+                  Tres pasos. Una tarde.
+                </h2>
+              </div>
             </div>
-          </div>
-          <SectionRoute />
-        </section>
-        <section
-          className="landing-section landing-features"
-          id="features"
-          aria-labelledby="features-title"
-        >
-          <div className="landing-shell">
-            <div className="landing-section-head" data-landing-reveal>
-              <p className="landing-overline">PENSADO PARA LA VIDA EN COMUNIDAD</p>
-              <h2 id="features-title">
-                Menos preguntas en el chat. <span>Mejores respuestas para todos.</span>
-              </h2>
-              <p>Un lugar compartido para encontrar ayuda de confianza cuando hace falta.</p>
+
+            <div className="lp-how-progress" aria-hidden="true">
+              <span data-how-progress />
             </div>
-            <div className="landing-feature-grid">
-              {features.map(([title, copy], index) => (
-                <article className="landing-feature" key={title}>
-                  <FeatureGlyph index={index} />
-                  <span className="landing-feature-number">0{index + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{copy}</p>
+
+            <div className="lp-steps">
+              {STEPS.map((step, index) => (
+                <article className={`lp-step lp-step--${step.tone}`} key={step.title} data-reveal>
+                  <span className="lp-step-num">{String(index + 1).padStart(2, "0")}</span>
+                  <div className="lp-step-copy">
+                    <h3>{step.title}</h3>
+                    <p>{step.copy}</p>
+                  </div>
+                  <span className="lp-step-mark" aria-hidden="true">
+                    {index === 0 ? "EDIFICIO" : index === 1 ? "QR" : "VECINOS"}
+                  </span>
                 </article>
               ))}
             </div>
           </div>
-          <SectionRoute />
         </section>
-        <section
-          className="landing-section landing-story"
-          id="how-it-works"
-          aria-labelledby="story-title"
-        >
-          <div className="landing-shell">
-            <div className="landing-section-head" data-landing-reveal>
-              <p className="landing-overline">ASÍ LO VIVE UN VECINO</p>
-              <h2 id="story-title">
-                Del problema al contacto, <span>en pocos pasos.</span>
+
+        {/* Precio */}
+        <section className="lp-section lp-pricing" id="pricing" aria-labelledby="pricing-title">
+          <div className="lp-shell lp-pricing-grid">
+            <div className="lp-pricing-intro">
+              <p className="lp-kicker">Precio</p>
+              <h2 id="pricing-title" className="lp-h2" data-reveal>
+                Un precio. Todo incluido.
               </h2>
-              <p>
-                Recorre una demostración del directorio: encuentra un servicio, compara opciones y
-                contacta al prestador.
+              <p className="lp-body" data-reveal>
+                Lo que necesita tu edificio para tener su propio directorio de confianza.
+              </p>
+              <p className="lp-note" data-reveal>
+                Equivale a $8.33 al mes.
               </p>
             </div>
-            <div className="landing-story-grid">
-              <div className="landing-story-steps">
-                {journey.map(([title, copy], index) => (
-                  <article className="landing-story-step" data-story-step={index} key={title}>
-                    <span className="landing-step-index">0{index + 1}</span>
-                    <div>
-                      <h3>{title}</h3>
-                      <p>{copy}</p>
-                    </div>
-                    <div className="landing-step-demo">
-                      <DirectoryPhone variant="story" scene={index} />
-                      <p className="landing-demo-label">Demostración visual · sin contacto real</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <div className="landing-story-visual">
-                <DirectoryPhone variant="story" />
-                <div className="landing-story-progress" aria-hidden="true">
-                  {journey.map((_, index) => (
-                    <span key={index} data-progress-step={index} />
-                  ))}
-                </div>
-                <p className="landing-demo-label">Demostración visual · sin contacto real</p>
-              </div>
-            </div>
-            <div className="landing-setup">
-              <div className="landing-setup-intro" data-landing-reveal>
-                <QrCode size={27} aria-hidden="true" />
-                <h3>De cero a funcionando en una tarde.</h3>
-                <p>Tres pasos simples para que tu condominio tenga su propio directorio digital.</p>
-              </div>
-              <div className="landing-setup-list">
-                {setup.map(([title, copy], index) => (
-                  <article key={title} data-landing-reveal>
-                    <span>0{index + 1}</span>
-                    <h4>{title}</h4>
-                    <p>{copy}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-          <SectionRoute />
-        </section>
-        <section
-          className="landing-section landing-pricing"
-          id="pricing"
-          aria-labelledby="pricing-title"
-        >
-          <div className="landing-shell landing-pricing-grid">
-            <div className="landing-pricing-intro" data-landing-reveal>
-              <p className="landing-overline">PRECIO CLARO</p>
-              <h2 id="pricing-title">
-                Un precio simple. <span>Sin sorpresas.</span>
-              </h2>
-              <p>
-                Todo lo que necesita tu edificio para compartir contactos de confianza. Equivale a
-                $8.33 al mes. Menos que una cuota de mantenimiento.
-              </p>
-              <div className="landing-pricing-mark">
-                <ShieldCheck size={23} aria-hidden="true" /> Para juntas de condominio y sus vecinos
-              </div>
-            </div>
-            <div className="landing-price-panel" data-landing-reveal>
-              <div className="landing-price-top">
-                <p>Plan edificio</p>
-                <p>
-                  <strong>$100</strong>
-                  <span>/año</span>
+
+            <div className="lp-price" data-reveal>
+              <div className="lp-price-top">
+                <p className="lp-price-plan">Plan edificio</p>
+                <p className="lp-price-amount">
+                  <span>$100</span>
+                  <span className="lp-price-unit">USD por edificio, al año</span>
                 </p>
               </div>
-              <ul>
-                {benefits.map((benefit) => (
-                  <li key={benefit}>
-                    <Check size={18} aria-hidden="true" />
-                    {benefit}
-                  </li>
+
+              <ul className="lp-price-benefits">
+                {BENEFITS.map((benefit) => (
+                  <li key={benefit}>{benefit}</li>
                 ))}
               </ul>
-              <Link
-                className="landing-button landing-button-primary landing-price-button"
-                href="/solicitar"
-              >
-                Empezar ahora <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <p className="landing-price-foot">
-                Pago anual. Sin contratos. Cancela cuando quieras.
-              </p>
+
+              <div className="lp-price-action">
+                <Link href="/solicitar" className="lp-btn lp-btn--solid lp-btn--block">
+                  Solicitar mi edificio
+                  <ArrowUpRight aria-hidden="true" size={16} />
+                </Link>
+                <p className="lp-note">Pago anual. Sin contratos.</p>
+              </div>
             </div>
           </div>
-          <SectionRoute />
         </section>
-        <section className="landing-section landing-faq" id="faq" aria-labelledby="faq-title">
-          <div className="landing-shell landing-faq-grid">
-            <div data-landing-reveal>
-              <p className="landing-overline">PREGUNTAS FRECUENTES</p>
-              <h2 id="faq-title">Lo que suelen preguntar las juntas.</h2>
-              <p>Respuestas claras a las dudas más comunes antes de empezar.</p>
+
+        {/* Preguntas */}
+        <section className="lp-section lp-faq" id="faq" aria-labelledby="faq-title">
+          <div className="lp-shell lp-faq-grid">
+            <div>
+              <p className="lp-kicker">Preguntas</p>
+              <h2 id="faq-title" className="lp-h2" data-reveal>
+                Lo que preguntan las juntas.
+              </h2>
             </div>
-            <div className="landing-faq-list">
-              {faqs.map(([question, answer]) => (
-                <details key={question}>
+
+            <div className="lp-faq-list">
+              {FAQS.map(([question, answer]) => (
+                <details key={question} data-reveal>
                   <summary>
-                    {question}
-                    <ChevronDown size={20} aria-hidden="true" />
+                    <span className="lp-plus" aria-hidden="true" />
+                    <span>{question}</span>
                   </summary>
                   <p>{answer}</p>
                 </details>
               ))}
             </div>
           </div>
-          <SectionRoute />
         </section>
-        <section className="landing-final" aria-labelledby="final-title">
-          <div className="landing-shell landing-final-inner">
-            <div className="landing-final-copy" data-landing-reveal>
-              <p className="landing-overline">EMPECEMOS</p>
-              <h2 id="final-title">Tu edificio en 5 minutos.</h2>
-              <p>
-                Una sola decisión para transformar cómo tu edificio encuentra prestadores de
-                servicios.
+
+        {/* Cierre */}
+        <section className="lp-final" aria-labelledby="final-title">
+          <div className="lp-shell lp-final-grid">
+            <div>
+              <h2 id="final-title" className="lp-final-title" data-reveal>
+                Tu edificio, en una tarde.
+              </h2>
+              <p className="lp-final-copy" data-reveal>
+                Solicita el directorio y lo dejamos listo para el lobby.
               </p>
-              <Link className="landing-button landing-button-primary" href="/solicitar">
-                Solicitar mi edificio <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <span className="landing-final-hint">Mueve el cursor y explora la conexión</span>
             </div>
-            <FinalConstellation />
+            <div className="lp-final-action">
+              <Link href="/solicitar" className="lp-btn lp-btn--solid">
+                Solicitar mi edificio
+                <ArrowUpRight aria-hidden="true" size={16} />
+              </Link>
+            </div>
           </div>
-          <SectionRoute />
         </section>
       </main>
+
       <MarketingFooter />
       <LandingMotion />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
     </div>
   );
 }

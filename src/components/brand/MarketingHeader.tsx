@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, X } from "lucide-react";
-import { Logo } from "@/components/brand/Logo";
+import { ArrowUpRight, LogOut, Menu, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { resolvePostLoginDestination } from "@/app/(marketing)/login/actions";
 
@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { href: "#features", label: "Funciones" },
   { href: "#how-it-works", label: "Cómo funciona" },
   { href: "#pricing", label: "Precio" },
-  { href: "#faq", label: "FAQ" },
+  { href: "#faq", label: "Preguntas" },
 ];
 
 export function MarketingHeader() {
@@ -74,116 +74,131 @@ export function MarketingHeader() {
     };
   }, [email]);
 
+  const withHash = (href: string) => (pathname === "/" ? href : `/${href}`);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-      <div className="site-container flex h-16 items-center justify-between gap-2 sm:h-20 sm:gap-4">
-        <Link
-          href="/"
-          aria-label="Inicio"
-          className="flex-shrink-0 transition-transform hover:scale-[1.02]"
-        >
-          <Logo size="sm" />
+    <header className="mk-header">
+      <div className="mk-header-inner">
+        <Link href="/" className="mk-brand" aria-label="LISTAMARILLA, inicio">
+          <span className="mk-brand-mark" aria-hidden="true">
+            <Image src="/icons/icon.png" alt="" width={1000} height={1000} sizes="32px" />
+          </span>
+          <span className="mk-brand-word">LISTAMARILLA</span>
         </Link>
-        <nav className="hidden items-center gap-8 lg:flex" aria-label="Principal">
+
+        <nav className="mk-nav" aria-label="Principal">
           {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={pathname === "/" ? link.href : `/${link.href}`}
-              className="relative rounded-lg py-2 text-sm font-medium text-slate-600 transition-colors after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-amber-400 after:transition-all after:duration-300 after:content-[''] hover:text-slate-900 hover:after:w-full focus:outline-none focus:ring-2 focus:ring-amber-400"
-            >
+            <a key={link.href} href={withHash(link.href)}>
               {link.label}
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-4">
-          {email ? (
-            <>
-              {panelHref && !isOwner ? (
-                <Link
-                  href={panelHref}
-                  className="rounded-lg px-2 py-1 text-sm font-semibold text-amber-600 transition-colors hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-400"
+
+        <div className="mk-actions">
+          <div className="mk-actions-desktop">
+            {email ? (
+              <>
+                {panelHref && !isOwner ? (
+                  <Link href={panelHref} className="mk-link mk-link--accent">
+                    Mi panel
+                  </Link>
+                ) : null}
+                {isOwner ? (
+                  <Link href="/superadmin" className="mk-link mk-link--accent">
+                    Panel owner
+                  </Link>
+                ) : null}
+                <span className="mk-email" title={email}>
+                  {email}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="mk-link"
+                  aria-label="Cerrar sesión"
                 >
-                  Mi panel
-                </Link>
-              ) : null}
-              {isOwner ? (
-                <Link
-                  href="/superadmin"
-                  className="rounded-lg px-2 py-1 text-sm font-semibold text-amber-700 transition-colors hover:text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
-                >
-                  Panel Owner
-                </Link>
-              ) : null}
-              <span className="hidden max-w-[180px] truncate text-sm text-slate-600 md:inline">
-                {email}
-              </span>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-slate-700 transition-colors hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-400"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden md:inline">Cerrar sesión</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-800 shadow-sm transition-colors hover:border-amber-400 hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-400 sm:px-4"
-              >
-                <span className="sm:hidden">Entrar</span>
-                <span className="hidden sm:inline">Iniciar sesión</span>
+                  <LogOut aria-hidden="true" size={14} />
+                  <span className="mk-sr-label">Salir</span>
+                </button>
+              </>
+            ) : (
+              <Link href="/login" className="mk-link">
+                Iniciar sesión
               </Link>
-              <Link
-                href="/solicitar"
-                className="hidden min-h-10 items-center rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 sm:inline-flex"
-              >
-                Solicitar
-              </Link>
-            </>
-          )}
+            )}
+          </div>
+
+          <Link href="/solicitar" className="mk-btn mk-btn--solid mk-cta">
+            Solicitar
+            <ArrowUpRight aria-hidden="true" size={14} />
+          </Link>
+
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 lg:hidden"
+            className="mk-menu"
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={menuOpen}
             aria-controls="marketing-mobile-nav"
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            {menuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
+            {menuOpen ? <X aria-hidden="true" size={18} /> : <Menu aria-hidden="true" size={18} />}
           </button>
         </div>
       </div>
-      {menuOpen && (
-        <nav
-          id="marketing-mobile-nav"
-          aria-label="Principal móvil"
-          className="site-container grid gap-1 border-t border-slate-100 py-3 lg:hidden"
-        >
+
+      <nav
+        id="marketing-mobile-nav"
+        className="mk-mobile"
+        aria-label="Principal móvil"
+        hidden={!menuOpen}
+      >
+        <div className="mk-mobile-inner">
           {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={pathname === "/" ? link.href : `/${link.href}`}
-              onClick={() => setMenuOpen(false)}
-              className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500"
-            >
+            <a key={link.href} href={withHash(link.href)} onClick={() => setMenuOpen(false)}>
               {link.label}
+              <ArrowUpRight aria-hidden="true" size={16} />
             </a>
           ))}
+
+          {email ? (
+            <>
+              {panelHref && !isOwner ? (
+                <Link href={panelHref} onClick={() => setMenuOpen(false)}>
+                  Mi panel
+                  <ArrowUpRight aria-hidden="true" size={16} />
+                </Link>
+              ) : null}
+              {isOwner ? (
+                <Link href="/superadmin" onClick={() => setMenuOpen(false)}>
+                  Panel owner
+                  <ArrowUpRight aria-hidden="true" size={16} />
+                </Link>
+              ) : null}
+            </>
+          ) : (
+            <Link href="/login" onClick={() => setMenuOpen(false)}>
+              Iniciar sesión
+              <ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
+          )}
+
           <Link
             href="/solicitar"
+            className="mk-btn mk-btn--solid"
             onClick={() => setMenuOpen(false)}
-            className="rounded-lg bg-amber-400 px-3 py-3 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 sm:hidden"
           >
             Solicitar mi edificio
+            <ArrowUpRight aria-hidden="true" size={14} />
           </Link>
-        </nav>
-      )}
+
+          {email ? (
+            <button type="button" className="mk-mobile-action" onClick={handleLogout}>
+              <LogOut aria-hidden="true" size={15} />
+              Cerrar sesión
+            </button>
+          ) : null}
+        </div>
+      </nav>
     </header>
   );
 }
